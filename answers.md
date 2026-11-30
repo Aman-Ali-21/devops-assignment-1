@@ -209,3 +209,170 @@ Explanation:
 A plain `kill` sends **SIGTERM (15)**, which politely asks the process to stop so it can clean up, save its work and exit normally; use it first. `kill -9` sends **SIGKILL (9)**, which the process cannot catch or ignore, so the kernel ends it immediately; use it only when a process is hung and does not respond to a normal kill.
 
 ![Part 2 Task 4](screenshots/p2t4.png)
+
+## Part 3
+
+### Part 3, Task 1
+
+Commands:
+```bash
+git config --global init.defaultBranch main
+mkdir devops-assignment-1
+cd devops-assignment-1
+git init
+git config user.name "Aman Ali"
+git config user.email "PLACEHOLDER@users.noreply.github.com"
+git config user.name
+git config user.email
+```
+
+Output:
+```
+$ git config --global init.defaultBranch main
+$ mkdir devops-assignment-1
+$ cd devops-assignment-1
+$ git init
+Initialized empty Git repository in /home/dell/devops-assignment-1/.git/
+$ git config user.name "Aman Ali"
+$ git config user.email "PLACEHOLDER@users.noreply.github.com"
+$ git config user.name
+Aman Ali
+$ git config user.email
+PLACEHOLDER@users.noreply.github.com
+```
+
+Explanation:
+`git init` created the hidden `.git` folder, where Git keeps the whole history of the project. `git config user.name` and `git config user.email` set the name and email that are written on every commit; running them without a value prints the current setting.
+
+### Part 3, Task 2
+
+Commands:
+```bash
+printf '# DevOps Assignment 1\n\nName: Aman Ali\nID: 65507\n\nPractice assignment for the DevOps midterm, covering Classes 1 to 3:\nLinux, Git and GitHub, branching, services, SSH, Bash scripting and cron.\nAll answers are in answers.md and scripts are in scripts/.\n' > README.md
+printf '# DevOps Assignment 1: Answers\n' > answers.md
+printf '*.log\ntmp/\n.env\n' > .gitignore
+cat .gitignore
+echo "test log line" > server.log
+mkdir tmp && echo "temporary data" > tmp/cache.txt
+echo "SECRET_KEY=abc123" > .env
+ls -a
+git status
+git add .
+git status
+git commit -m "Add README, answers and .gitignore"
+```
+
+Output:
+```
+$ printf '# DevOps Assignment 1\n\nName: Aman Ali\nID: 65507\n\nPractice assignment for the DevOps midterm, covering Classes 1 to 3:\nLinux, Git and GitHub, branching, services, SSH, Bash scripting and cron.\nAll answers are in answers.md and scripts are in scripts/.\n' > README.md
+$ printf '# DevOps Assignment 1: Answers\n' > answers.md
+$ printf '*.log\ntmp/\n.env\n' > .gitignore
+$ cat .gitignore
+*.log
+tmp/
+.env
+$ echo "test log line" > server.log
+$ mkdir tmp && echo "temporary data" > tmp/cache.txt
+$ echo "SECRET_KEY=abc123" > .env
+$ ls -a
+.
+..
+.env
+.git
+.gitignore
+README.md
+answers.md
+server.log
+tmp
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.gitignore
+	README.md
+	answers.md
+
+nothing added to commit but untracked files present (use "git add" to track)
+$ git add .
+$ git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+	new file:   .gitignore
+	new file:   README.md
+	new file:   answers.md
+
+$ git commit -m "Add README, answers and .gitignore"
+[main (root-commit) d182957] Add README, answers and .gitignore
+ 3 files changed, 12 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 answers.md
+```
+
+Explanation:
+`.gitignore` lists `*.log` (every file ending in .log), `tmp/` (the whole tmp folder) and `.env` (the secrets file). `ls -a` shows that `server.log`, `tmp/` and `.env` exist in the folder, but `git status` does not list them under "Untracked files", which proves Git ignores them. Only `.gitignore`, `README.md` and `answers.md` were staged and committed.
+
+### Part 3, Task 3
+
+Commands:
+```bash
+echo "Each part of the assignment has its own commit." >> README.md
+git status
+git add README.md
+git status
+git commit -m "Update README with commit note"
+git status
+```
+
+Output:
+```
+$ echo "Each part of the assignment has its own commit." >> README.md
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git add README.md
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   README.md
+
+$ git commit -m "Update README with commit note"
+[main 60a512f] Update README with commit note
+ 1 file changed, 1 insertion(+)
+$ git status
+On branch main
+nothing to commit, working tree clean
+```
+
+Explanation:
+1. After editing README.md, `git status` shows "Changes not staged for commit": the change is only in the **working directory**.
+2. After `git add README.md`, `git status` shows "Changes to be committed": the change is in the **staging area**.
+3. After `git commit`, `git status` shows "nothing to commit, working tree clean": the change is saved in the **repository** (local history in `.git`).
+
+### Part 3, Task 4
+
+Commands:
+```bash
+(pending)
+```
+
+Output:
+```
+$ (pending)
+```
+
+Explanation:
+The empty GitHub repository was added as the remote `origin` using its SSH URL (`git@github.com:...`), so pushes use my SSH key instead of a password. `git push -u origin main` uploaded the `main` branch and set `origin/main` as its upstream, so later a plain `git push` is enough. `git remote -v` shows the fetch and push URLs, and `git log --oneline` shows the commits that were pushed.
