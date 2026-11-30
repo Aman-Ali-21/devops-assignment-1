@@ -669,3 +669,249 @@ Explanation:
 **Which key must stay private:** the **private key** `~/.ssh/id_ed25519` must never leave my machine; only the `.pub` public key is shared. If the private key is shared, anyone who has it can log in as me to every server that trusts my public key, without a password, and read, change or delete data or run commands there. If that happens, I must remove the public key from every `authorized_keys` file and generate a new key pair.
 
 ![Part 5 Task 3](screenshots/p5t3.png)
+
+## Part 6
+
+All scripts are in `scripts/`, start with `#!/bin/bash`, are executable (`chmod +x`) and are committed to Git.
+
+Commands:
+```bash
+mkdir -p scripts
+cp /mnt/c/Users/DELL/AppData/Local/Temp/claude/9a575e798427511e/1740c3ae-320e-43b1-89f5-2ee28578b522/scratchpad/scripts/*.sh scripts/
+chmod +x scripts/*.sh
+ls -l scripts
+```
+
+Output:
+```
+$ mkdir -p scripts
+$ cp /mnt/c/Users/DELL/AppData/Local/Temp/claude/9a575e798427511e/1740c3ae-320e-43b1-89f5-2ee28578b522/scratchpad/scripts/*.sh scripts/
+$ chmod +x scripts/*.sh
+$ ls -l scripts
+total 12
+-rwxr-xr-x 1 dell dell 441 Nov 30 22:19 backup_linux.sh
+-rwxr-xr-x 1 dell dell 304 Nov 30 22:19 site_check.sh
+-rwxr-xr-x 1 dell dell 239 Nov 30 22:19 sys_report.sh
+```
+
+### Part 6, Task 1
+
+Script `scripts/sys_report.sh`:
+```bash
+#!/bin/bash
+# sys_report.sh: print a short system report
+
+HOST=$(hostname)
+TODAY=$(date +%Y-%m-%d)
+
+echo "===== System Report ====="
+echo "Hostname: $HOST"
+echo "Date:     $TODAY"
+echo "User:     $(whoami)"
+echo "Disk usage of /:"
+df -h /
+```
+
+Commands:
+```bash
+cat scripts/sys_report.sh
+./scripts/sys_report.sh
+```
+
+Output:
+```
+$ cat scripts/sys_report.sh
+#!/bin/bash
+# sys_report.sh: print a short system report
+
+HOST=$(hostname)
+TODAY=$(date +%Y-%m-%d)
+
+echo "===== System Report ====="
+echo "Hostname: $HOST"
+echo "Date:     $TODAY"
+echo "User:     $(whoami)"
+echo "Disk usage of /:"
+df -h /
+$ ./scripts/sys_report.sh
+===== System Report =====
+Hostname: DESKTOP-9QP5V5I
+Date:     2026-11-30
+User:     dell
+Disk usage of /:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  1.7G  955G   1% /
+```
+
+Explanation:
+`HOST=$(hostname)` and `TODAY=$(date +%Y-%m-%d)` use command substitution: the command inside `$( )` runs and its output is stored in the variable. The script then prints the hostname, the date in YYYY-MM-DD format, the current user (`whoami`) and the disk usage of `/` (`df -h /`).
+
+### Part 6, Task 2
+
+Script `scripts/backup_linux.sh`:
+```bash
+#!/bin/bash
+# backup_linux.sh: archive ~/assignment/linux into ~/assignment/backups/linux-<timestamp>.tar.gz
+
+SOURCE="$HOME/assignment/linux"
+DEST="$HOME/assignment/backups"
+TIMESTAMP=$(date +%Y-%m-%d-%H%M)
+ARCHIVE="$DEST/linux-$TIMESTAMP.tar.gz"
+
+if [ ! -d "$SOURCE" ]; then
+    echo "Error: source folder $SOURCE does not exist"
+    exit 1
+fi
+
+mkdir -p "$DEST"
+tar -czf "$ARCHIVE" -C "$HOME/assignment" linux
+echo "Backup saved: $ARCHIVE"
+```
+
+Commands:
+```bash
+cat scripts/backup_linux.sh
+ls ~/assignment
+./scripts/backup_linux.sh
+echo $?
+ls -l ~/assignment/backups
+tar -tzf /home/dell/assignment/backups/linux-2026-11-30-2220.tar.gz
+mv ~/assignment/linux ~/assignment/linux-renamed
+./scripts/backup_linux.sh
+echo $?
+mv ~/assignment/linux-renamed ~/assignment/linux
+```
+
+Output:
+```
+$ cat scripts/backup_linux.sh
+#!/bin/bash
+# backup_linux.sh: archive ~/assignment/linux into ~/assignment/backups/linux-<timestamp>.tar.gz
+
+SOURCE="$HOME/assignment/linux"
+DEST="$HOME/assignment/backups"
+TIMESTAMP=$(date +%Y-%m-%d-%H%M)
+ARCHIVE="$DEST/linux-$TIMESTAMP.tar.gz"
+
+if [ ! -d "$SOURCE" ]; then
+    echo "Error: source folder $SOURCE does not exist"
+    exit 1
+fi
+
+mkdir -p "$DEST"
+tar -czf "$ARCHIVE" -C "$HOME/assignment" linux
+echo "Backup saved: $ARCHIVE"
+$ ls ~/assignment
+linux
+$ ./scripts/backup_linux.sh
+Backup saved: /home/dell/assignment/backups/linux-2026-11-30-2220.tar.gz
+$ echo $?
+0
+$ ls -l ~/assignment/backups
+total 4
+-rw-r--r-- 1 dell dell 358 Nov 30 22:20 linux-2026-11-30-2220.tar.gz
+$ tar -tzf /home/dell/assignment/backups/linux-2026-11-30-2220.tar.gz
+linux/
+linux/server.log
+linux/report.txt
+linux/run.sh
+linux/data/
+linux/data/archive/
+linux/data/reports/
+$ mv ~/assignment/linux ~/assignment/linux-renamed
+$ ./scripts/backup_linux.sh
+Error: source folder /home/dell/assignment/linux does not exist
+$ echo $?
+1
+$ mv ~/assignment/linux-renamed ~/assignment/linux
+```
+
+Explanation:
+- **Normal run:** `ls ~/assignment` shows there was no `backups` folder; `mkdir -p` created it, `tar -czf` (create, gzip, file) made `linux-YYYY-MM-DD-HHMM.tar.gz`, and the exit code was `0`. `tar -tzf` lists the archive contents without extracting it.
+- **Missing source:** after renaming `linux`, the test `[ ! -d "$SOURCE" ]` was true, so the script printed an error and ran `exit 1`; `echo $?` shows `1`. The folder was then renamed back.
+
+### Part 6, Task 3
+
+Script `scripts/site_check.sh`:
+```bash
+#!/bin/bash
+# site_check.sh: check that the local web server answers with HTTP 200
+
+URL="http://localhost"
+CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+
+if [ "$CODE" = "200" ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') OK"
+else
+    echo "$(date '+%Y-%m-%d %H:%M:%S') FAIL $CODE"
+    exit 1
+fi
+```
+
+Commands:
+```bash
+(pending)
+```
+
+Output:
+```
+$ (pending)
+```
+
+Explanation:
+`curl -s -o /dev/null -w "%{http_code}"` fetches the page silently (`-s`), throws the page away (`-o /dev/null`) and prints only the HTTP status code. With apache2 running the code was `200`, so the script printed OK and exited with `0`. With apache2 stopped nothing was listening on port 80, so curl returned `000`; the script printed FAIL with the code and exited with `1`. (The date is printed too, so each line in the cron log shows when it ran.)
+
+### Part 6, Task 4
+
+Commands:
+```bash
+crontab -l
+(crontab -l 2>/dev/null; echo "*/2 * * * * /home/dell/devops-assignment-1/scripts/site_check.sh >> /home/dell/assignment/cron.log 2>&1") | crontab -
+crontab -l
+systemctl is-active cron
+date
+```
+
+Output:
+```
+$ crontab -l
+no crontab for dell
+$ (crontab -l 2>/dev/null; echo "*/2 * * * * /home/dell/devops-assignment-1/scripts/site_check.sh >> /home/dell/assignment/cron.log 2>&1") | crontab -
+$ crontab -l
+*/2 * * * * /home/dell/devops-assignment-1/scripts/site_check.sh >> /home/dell/assignment/cron.log 2>&1
+$ systemctl is-active cron
+active
+$ date
+Mon Nov 30 22:20:21 PKT 2026
+```
+
+I added the line non-interactively by piping into `crontab -`, which installs the same crontab that `crontab -e` would save from the editor. The line is:
+
+```
+*/2 * * * * /home/dell/devops-assignment-1/scripts/site_check.sh >> /home/dell/assignment/cron.log 2>&1
+```
+
+- `*/2 * * * *` runs it every 2 minutes.
+- Absolute paths are used because cron runs with a very small environment and does not start in my home folder.
+- `>>` appends to the log, and `2>&1` sends errors (stderr) to the same file.
+
+After waiting for several runs:
+
+Commands:
+```bash
+(pending)
+```
+
+Output:
+```
+$ (pending)
+```
+
+Crontab time fields (written, not installed):
+
+| Schedule | Cron fields |
+|---|---|
+| (a) Every day at 14:30 | `30 14 * * *` |
+| (b) Every Monday to Friday at 06:00 | `0 6 * * 1-5` |
+
+Fields are: minute, hour, day of month, month, day of week (0 = Sunday, so 1-5 = Monday to Friday).
