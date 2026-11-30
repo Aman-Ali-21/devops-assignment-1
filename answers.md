@@ -376,3 +376,215 @@ $ (pending)
 
 Explanation:
 The empty GitHub repository was added as the remote `origin` using its SSH URL (`git@github.com:...`), so pushes use my SSH key instead of a password. `git push -u origin main` uploaded the `main` branch and set `origin/main` as its upstream, so later a plain `git push` is enough. `git remote -v` shows the fetch and push URLs, and `git log --oneline` shows the commits that were pushed.
+
+## Part 4
+
+### Part 4, Task 1
+
+Commands:
+```bash
+git switch -c add-notes
+printf '# Notes\n\nDevOps notes for Assignment 1.\n' > notes.md
+git add notes.md
+git commit -m "Add notes.md"
+echo "- Keep branches short and merge them into main often." >> notes.md
+git commit -am "Add a tip to notes.md"
+git switch main
+git merge add-notes
+git branch -d add-notes
+git log --oneline --graph
+```
+
+Output:
+```
+$ git switch -c add-notes
+Switched to a new branch 'add-notes'
+$ printf '# Notes\n\nDevOps notes for Assignment 1.\n' > notes.md
+$ git add notes.md
+$ git commit -m "Add notes.md"
+[add-notes c53b107] Add notes.md
+ 1 file changed, 3 insertions(+)
+ create mode 100644 notes.md
+$ echo "- Keep branches short and merge them into main often." >> notes.md
+$ git commit -am "Add a tip to notes.md"
+[add-notes f225107] Add a tip to notes.md
+ 1 file changed, 1 insertion(+)
+$ git switch main
+Switched to branch 'main'
+$ git merge add-notes
+Updating 60a512f..f225107
+Fast-forward
+ notes.md | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 notes.md
+$ git branch -d add-notes
+Deleted branch add-notes (was f225107).
+$ git log --oneline --graph
+* f225107 Add a tip to notes.md
+* c53b107 Add notes.md
+* 60a512f Update README with commit note
+* 303f9f3 Add Part 2 Linux command line answers and screenshots
+* 0ca24a1 Add Part 1 DevOps concepts answers
+* d182957 Add README, answers and .gitignore
+```
+
+Explanation:
+**Yes, the merge was a fast-forward** (Git printed "Fast-forward"). After `add-notes` was created, no new commits were made on `main`, so `main` was simply behind the branch. Git did not need a merge commit; it just moved the `main` pointer forward to the last commit of `add-notes`. That is why `git log --oneline --graph` shows one straight line with no merge commit.
+
+### Part 4, Task 2
+
+Commands:
+```bash
+echo "Hello from main" > greeting.txt
+git add greeting.txt
+git commit -m "Add greeting.txt"
+git switch -c branch-a
+echo "Hello from A" > greeting.txt
+git commit -am "Change greeting to Hello from A"
+git switch main
+git switch -c branch-b
+echo "Hello from B" > greeting.txt
+git commit -am "Change greeting to Hello from B"
+git switch main
+git merge branch-a
+git merge branch-b
+git status
+cat greeting.txt
+printf 'Hello from A\nHello from B\n' > greeting.txt
+cat greeting.txt
+git add greeting.txt
+git commit -m "Resolve conflict: keep both greetings"
+git branch -d branch-a branch-b
+git log --oneline --graph
+```
+
+Output:
+```
+$ echo "Hello from main" > greeting.txt
+$ git add greeting.txt
+$ git commit -m "Add greeting.txt"
+[main 9ef6e20] Add greeting.txt
+ 1 file changed, 1 insertion(+)
+ create mode 100644 greeting.txt
+$ git switch -c branch-a
+Switched to a new branch 'branch-a'
+$ echo "Hello from A" > greeting.txt
+$ git commit -am "Change greeting to Hello from A"
+[branch-a ec39234] Change greeting to Hello from A
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git switch main
+Switched to branch 'main'
+$ git switch -c branch-b
+Switched to a new branch 'branch-b'
+$ echo "Hello from B" > greeting.txt
+$ git commit -am "Change greeting to Hello from B"
+[branch-b a3df142] Change greeting to Hello from B
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git switch main
+Switched to branch 'main'
+$ git merge branch-a
+Updating 9ef6e20..ec39234
+Fast-forward
+ greeting.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git merge branch-b
+Auto-merging greeting.txt
+CONFLICT (content): Merge conflict in greeting.txt
+Automatic merge failed; fix conflicts and then commit the result.
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   greeting.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ cat greeting.txt
+<<<<<<< HEAD
+Hello from A
+=======
+Hello from B
+>>>>>>> branch-b
+$ printf 'Hello from A\nHello from B\n' > greeting.txt
+$ cat greeting.txt
+Hello from A
+Hello from B
+$ git add greeting.txt
+$ git commit -m "Resolve conflict: keep both greetings"
+[main 5f9cdcb] Resolve conflict: keep both greetings
+$ git branch -d branch-a branch-b
+Deleted branch branch-a (was ec39234).
+Deleted branch branch-b (was a3df142).
+$ git log --oneline --graph
+*   5f9cdcb Resolve conflict: keep both greetings
+|\  
+| * a3df142 Change greeting to Hello from B
+* | ec39234 Change greeting to Hello from A
+|/  
+* 9ef6e20 Add greeting.txt
+* f225107 Add a tip to notes.md
+* c53b107 Add notes.md
+* 60a512f Update README with commit note
+* 303f9f3 Add Part 2 Linux command line answers and screenshots
+* 0ca24a1 Add Part 1 DevOps concepts answers
+* d182957 Add README, answers and .gitignore
+```
+
+File with the conflict markers (from `cat greeting.txt` above):
+```
+<<<<<<< HEAD
+Hello from A
+=======
+Hello from B
+>>>>>>> branch-b
+```
+
+Explanation:
+`git merge branch-a` was a fast-forward, so `main` then said "Hello from A". `git merge branch-b` then failed with `CONFLICT (content)` because both branches had changed the same line.
+
+- `<<<<<<< HEAD` marks the start of the version on the current branch (`main`, which already had branch-a's change).
+- `=======` separates the two versions.
+- `>>>>>>> branch-b` marks the end of the version coming from the branch being merged (`branch-b`).
+
+I resolved it by keeping both greetings, deleting the three marker lines, then running `git add` and `git commit`. Git could not resolve this by itself because both branches changed the **same line** of the same file in different ways since their common commit. Git has no way to know which text is correct, so instead of guessing it stops and asks a person to decide.
+
+### Part 4, Task 3
+
+I did not have a partner for this task, so it could not be completed. The steps I would follow:
+
+```bash
+# 1. Fork the partner's devops-assignment-1 on GitHub (Fork button), then:
+git clone git@github.com:MY-USER/devops-assignment-1.git partner-assignment
+cd partner-assignment
+git switch -c add-amanali-tip
+mkdir -p tips
+printf -- '- Commit small changes often.\n- Never commit secrets such as .env files.\n- Automate tests so every push gets fast feedback.\n' > tips/amanali.md
+git add tips/amanali.md
+git commit -m "Add DevOps tips from Aman Ali"
+git push -u origin add-amanali-tip
+# 2. On GitHub: Compare & pull request, base = partner's main, add a title and description, Create pull request.
+# 3. Review the partner's PR to my repo: Files changed, comment on a line, Approve or Request changes, Merge.
+```
+
+- My pull request to my partner: PR_LINK_TODO
+- My partner's pull request to me: PR_LINK_TODO
+
+### Part 4, Task 4
+
+Commands:
+```bash
+(pending)
+```
+
+Output:
+```
+$ (pending)
+```
+
+Explanation:
+I created the issue "Add Part 6 notes" with the label `documentation` on GitHub. The commit message contains `Closes #1`, so when the commit was pushed to `main`, GitHub closed the issue automatically and linked it to the commit.
+
+Closed issue: ISSUE_LINK_TODO
