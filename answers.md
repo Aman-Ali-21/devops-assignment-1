@@ -210,6 +210,44 @@ A plain `kill` sends **SIGTERM (15)**, which politely asks the process to stop s
 
 ![Part 2 Task 4](screenshots/p2t4.png)
 
+### Part 2, Task 5
+
+Commands:
+```bash
+whoami
+groups
+sudo apt update
+```
+
+Output:
+```
+$ whoami
+dell
+$ groups
+dell adm cdrom sudo dip plugdev users
+$ sudo apt update
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Hit:1 http://archive.ubuntu.com/ubuntu resolute InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
+Get:4 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Get:5 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages [764 kB]
+Fetched 901 kB in 3s (284 kB/s)
+Reading package lists...
+Building dependency tree...
+Reading state information...
+45 packages can be upgraded. Run 'apt list --upgradable' to see them.
+```
+
+Explanation:
+`whoami` shows I am logged in as `dell`, and `groups` shows that `dell` is in the `sudo` group, so I am allowed to use `sudo`. `sudo apt update` asked for my password and then ran only that one command with superuser (root) rights.
+
+Using `sudo` for single commands is safer than staying logged in as root because the extra power lasts for one command only: every other command runs with normal rights, so a typo or a bad script cannot accidentally delete or break system files. `sudo` also asks for the password and logs who ran what, so admin actions are deliberate and traceable.
+
+![Part 2 Task 5](screenshots/p2t5.png)
+
 ## Part 3
 
 ### Part 3, Task 1
@@ -366,12 +404,41 @@ Explanation:
 
 Commands:
 ```bash
-(pending)
+ssh -T git@github.com
+git remote add origin git@github.com:Aman-Ali-21/devops-assignment-1.git
+git remote -v
+git push -u origin main
+git log --oneline
 ```
 
 Output:
 ```
-$ (pending)
+$ ssh -T git@github.com
+Hi Aman-Ali-21! You've successfully authenticated, but GitHub does not provide shell access.
+$ git remote add origin git@github.com:Aman-Ali-21/devops-assignment-1.git
+$ git remote -v
+origin	git@github.com:Aman-Ali-21/devops-assignment-1.git (fetch)
+origin	git@github.com:Aman-Ali-21/devops-assignment-1.git (push)
+$ git push -u origin main
+To github.com:Aman-Ali-21/devops-assignment-1.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+$ git log --oneline
+abfae35 Add cron schedule and log output for Part 6
+b9dc2c7 Add Part 6 Bash scripts and cron answers
+4900fdf Add Part 5 services, environment variables and SSH answers
+4d8508f Add Part 4 branching and merge conflict answers
+71d4135 Add Part 3 Git answers
+4c23836 Resolve conflict: keep both greetings
+3786ef9 Change greeting to Hello from B
+3ce96d1 Change greeting to Hello from A
+3b1088e Add greeting.txt
+97aac1a Add a tip to notes.md
+6e0059e Add notes.md
+dd28c3e Update README with commit note
+1dcc988 Add Part 2 Linux command line answers and screenshots
+161627e Add Part 1 DevOps concepts answers
+7e750fd Add README, answers and .gitignore
 ```
 
 Explanation:
@@ -595,16 +662,191 @@ Closed issue: ISSUE_LINK_TODO
 
 Commands:
 ```bash
-(pending)
+sudo apt install -y apache2
+systemctl status apache2 --no-pager --lines=0
+sudo systemctl stop apache2
+systemctl is-active apache2
+curl -sS http://localhost
+sudo systemctl start apache2
+systemctl is-active apache2
+sudo systemctl enable apache2
+systemctl is-enabled apache2
+journalctl -u apache2 --since today --no-pager
 ```
 
 Output:
 ```
-$ (pending)
+$ sudo apt install -y apache2
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+Installing:
+  apache2
+
+Installing dependencies:
+  apache2-bin    libapr1t64               libaprutil1t64
+  apache2-data   libaprutil1-dbd-sqlite3  liblua5.4-0
+  apache2-utils  libaprutil1-ldap         ssl-cert
+
+Suggested packages:
+  apache2-doc              | apache2-suexec-custom  www-browser
+  apache2-suexec-pristine  ufw
+
+Summary:
+  Upgrading: 0, Installing: 10, Removing: 0, Not Upgrading: 45
+  Download size: 2122 kB
+  Space needed: 8221 kB / 1024 GB available
+
+Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libapr1t64 amd64 1.7.6-3 [109 kB]
+Get:2 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libaprutil1t64 amd64 1.6.3-3ubuntu3.1 [93.3 kB]
+Get:3 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libaprutil1-dbd-sqlite3 amd64 1.6.3-3ubuntu3.1 [11.4 kB]
+Get:4 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libaprutil1-ldap amd64 1.6.3-3ubuntu3.1 [9228 B]
+Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 liblua5.4-0 amd64 5.4.8-1build1 [163 kB]
+Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 apache2-bin amd64 2.4.66-2ubuntu2.9 [1356 kB]
+Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 apache2-data all 2.4.66-2ubuntu2.9 [163 kB]
+Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 apache2-utils amd64 2.4.66-2ubuntu2.9 [95.9 kB]
+Get:9 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 apache2 amd64 2.4.66-2ubuntu2.9 [102 kB]
+Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64 ssl-cert all 1.1.3ubuntu2 [18.8 kB]
+Preconfiguring packages ...
+Fetched 2122 kB in 2s (902 kB/s)
+Selecting previously unselected package libapr1t64:amd64.
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 39007 files and directories currently installed.)
+Preparing to unpack .../0-libapr1t64_1.7.6-3_amd64.deb ...
+Unpacking libapr1t64:amd64 (1.7.6-3) ...
+Selecting previously unselected package libaprutil1t64:amd64.
+Preparing to unpack .../1-libaprutil1t64_1.6.3-3ubuntu3.1_amd64.deb ...
+Unpacking libaprutil1t64:amd64 (1.6.3-3ubuntu3.1) ...
+Selecting previously unselected package libaprutil1-dbd-sqlite3:amd64.
+Preparing to unpack .../2-libaprutil1-dbd-sqlite3_1.6.3-3ubuntu3.1_amd64.deb ...
+Unpacking libaprutil1-dbd-sqlite3:amd64 (1.6.3-3ubuntu3.1) ...
+Selecting previously unselected package libaprutil1-ldap:amd64.
+Preparing to unpack .../3-libaprutil1-ldap_1.6.3-3ubuntu3.1_amd64.deb ...
+Unpacking libaprutil1-ldap:amd64 (1.6.3-3ubuntu3.1) ...
+Selecting previously unselected package liblua5.4-0:amd64.
+Preparing to unpack .../4-liblua5.4-0_5.4.8-1build1_amd64.deb ...
+Unpacking liblua5.4-0:amd64 (5.4.8-1build1) ...
+Selecting previously unselected package apache2-bin.
+Preparing to unpack .../5-apache2-bin_2.4.66-2ubuntu2.9_amd64.deb ...
+Unpacking apache2-bin (2.4.66-2ubuntu2.9) ...
+Selecting previously unselected package apache2-data.
+Preparing to unpack .../6-apache2-data_2.4.66-2ubuntu2.9_all.deb ...
+Unpacking apache2-data (2.4.66-2ubuntu2.9) ...
+Selecting previously unselected package apache2-utils.
+Preparing to unpack .../7-apache2-utils_2.4.66-2ubuntu2.9_amd64.deb ...
+Unpacking apache2-utils (2.4.66-2ubuntu2.9) ...
+Selecting previously unselected package apache2.
+Preparing to unpack .../8-apache2_2.4.66-2ubuntu2.9_amd64.deb ...
+Unpacking apache2 (2.4.66-2ubuntu2.9) ...
+Selecting previously unselected package ssl-cert.
+Preparing to unpack .../9-ssl-cert_1.1.3ubuntu2_all.deb ...
+Unpacking ssl-cert (1.1.3ubuntu2) ...
+Setting up ssl-cert (1.1.3ubuntu2) ...
+Created symlink '/etc/systemd/system/multi-user.target.wants/ssl-cert.service' → '/usr/lib/systemd/system/ssl-cert.service'.
+
+Setting up libapr1t64:amd64 (1.7.6-3) ...
+Setting up liblua5.4-0:amd64 (5.4.8-1build1) ...
+Setting up apache2-data (2.4.66-2ubuntu2.9) ...
+Setting up libaprutil1t64:amd64 (1.6.3-3ubuntu3.1) ...
+Setting up libaprutil1-ldap:amd64 (1.6.3-3ubuntu3.1) ...
+Setting up libaprutil1-dbd-sqlite3:amd64 (1.6.3-3ubuntu3.1) ...
+Setting up apache2-utils (2.4.66-2ubuntu2.9) ...
+Setting up apache2-bin (2.4.66-2ubuntu2.9) ...
+Setting up apache2 (2.4.66-2ubuntu2.9) ...
+Enabling module mpm_event.
+Enabling module authz_core.
+Enabling module authz_host.
+Enabling module authn_core.
+Enabling module auth_basic.
+Enabling module access_compat.
+Enabling module authn_file.
+Enabling module authz_user.
+Enabling module alias.
+Enabling module dir.
+Enabling module autoindex.
+Enabling module env.
+Enabling module mime.
+Enabling module negotiation.
+Enabling module setenvif.
+Enabling module filter.
+Enabling module deflate.
+Enabling module status.
+Enabling module reqtimeout.
+Enabling conf charset.
+Enabling conf localized-error-pages.
+Enabling conf other-vhosts-access-log.
+Enabling conf security.
+Enabling conf serve-cgi-bin.
+Enabling site 000-default.
+Created symlink '/etc/systemd/system/multi-user.target.wants/apache2.service' → '/usr/lib/systemd/system/apache2.service'.
+
+Created symlink '/etc/systemd/system/multi-user.target.wants/apache-htcacheclean.service' → '/usr/lib/systemd/system/apache-htcacheclean.service'.
+
+Processing triggers for man-db (2.13.1-1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+$ systemctl status apache2 --no-pager --lines=0
+● apache2.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/apache2.service; enabled; preset: enabled)
+     Active: active (running) since Mon 2026-11-30 22:33:09 PKT; 3s ago
+ Invocation: 529ebac4abae4e368f0bd8eb1d9d748a
+       Docs: https://httpd.apache.org/docs/2.4/
+   Main PID: 2072 (apache2)
+     Status: "Processing requests..."
+      Tasks: 55 (limit: 4603)
+     Memory: 6.2M (peak: 6.9M)
+        CPU: 131ms
+     CGroup: /system.slice/apache2.service
+             ├─2072 /usr/sbin/apache2 -k start -DFOREGROUND
+             ├─2088 /usr/sbin/apache2 -k start -DFOREGROUND
+             └─2089 /usr/sbin/apache2 -k start -DFOREGROUND
+$ sudo systemctl stop apache2
+$ systemctl is-active apache2
+inactive
+$ curl -sS http://localhost
+$ sudo systemctl start apache2
+$ systemctl is-active apache2
+active
+$ sudo systemctl enable apache2
+Synchronizing state of apache2.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable apache2
+$ systemctl is-enabled apache2
+enabled
+$ journalctl -u apache2 --since today --no-pager
+Nov 30 22:33:08 DESKTOP-9QP5V5I systemd[1]: Starting apache2.service - The Apache HTTP Server...
+Nov 30 22:33:09 DESKTOP-9QP5V5I systemd[1]: Started apache2.service - The Apache HTTP Server.
+Nov 30 22:33:13 DESKTOP-9QP5V5I systemd[1]: Stopping apache2.service - The Apache HTTP Server...
+Nov 30 22:33:13 DESKTOP-9QP5V5I systemd[1]: apache2.service: Deactivated successfully.
+Nov 30 22:33:13 DESKTOP-9QP5V5I systemd[1]: Stopped apache2.service - The Apache HTTP Server.
+Nov 30 22:34:36 DESKTOP-9QP5V5I systemd[1]: Starting apache2.service - The Apache HTTP Server...
+Nov 30 22:34:36 DESKTOP-9QP5V5I systemd[1]: Started apache2.service - The Apache HTTP Server.
 ```
 
 Explanation:
-apache2 was installed with `apt` (which needs `sudo` because it installs software system-wide). `systemctl status` showed it "active (running)". After `systemctl stop`, `systemctl is-active` printed `inactive` and `curl` could not connect, which proves it was stopped. After `start` it was active again, `enable` turned on automatic start at boot, and `systemctl is-enabled apache2` printed `enabled`. `journalctl -u apache2 --since today` showed only today's log entries for this service.
+apache2 was installed with `apt` (which needs `sudo` because it installs software system-wide). `systemctl status` showed it "active (running)". After `systemctl stop`, `systemctl is-active` printed `inactive`, which proves it was stopped. `curl http://localhost` got no answer at all (in WSL the connection to 127.0.0.1:80 just waited instead of being refused), so I stopped it with Ctrl+C; that is why no output appears under it. In Part 6 I added `--max-time 5` to curl for this reason. After `start` it was active again, `enable` turned on automatic start at boot, and `systemctl is-enabled apache2` printed `enabled`. `journalctl -u apache2 --since today` showed only today's log entries for this service.
 
 `systemctl start` starts the service **now**, but only until the machine is shut down or rebooted. `systemctl enable` does not start it now; it configures systemd to start the service **automatically at every boot**.
 
@@ -653,12 +895,39 @@ I did not have a partner, so I used the fallback allowed by the assignment: **`s
 
 Commands:
 ```bash
-(pending)
+cd ~/assignment
+hostname -I
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_lab -N "" -C "amanali-lab"
+ssh-copy-id -i ~/.ssh/id_ed25519_lab.pub -o StrictHostKeyChecking=accept-new dell@localhost
 ```
 
 Output:
 ```
-$ (pending)
+$ cd ~/assignment
+$ hostname -I
+192.168.100.57 
+$ ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_lab -N "" -C "amanali-lab"
+Generating public/private ed25519 key pair.
+Your identification has been saved in /home/dell/.ssh/id_ed25519_lab
+Your public key has been saved in /home/dell/.ssh/id_ed25519_lab.pub
+The key fingerprint is:
+SHA256:v4mqknrXwQjeLb6rC3uVIjaub9BtzQ0u5c2hC35glh0 amanali-lab
+The key's randomart image is:
++--[ED25519 256]--+
+|                 |
+|                 |
+|                 |
+|  .   E .        |
+| o + & BS.       |
+|oo+ / @ +.       |
+|+o.X * o  .      |
+| +* + +  . o     |
+|=*+=+=... o      |
++----[SHA256]-----+
+$ ssh-copy-id -i ~/.ssh/id_ed25519_lab.pub -o StrictHostKeyChecking=accept-new dell@localhost
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/dell/.ssh/id_ed25519_lab.pub"
+/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
+/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
 ```
 
 Explanation:
@@ -838,7 +1107,7 @@ Script `scripts/site_check.sh`:
 # site_check.sh: check that the local web server answers with HTTP 200
 
 URL="http://localhost"
-CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+CODE=$(curl -s --max-time 5 -o /dev/null -w "%{http_code}" "$URL")
 
 if [ "$CODE" = "200" ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') OK"
@@ -850,12 +1119,31 @@ fi
 
 Commands:
 ```bash
-(pending)
+cd ~/devops-assignment-1
+systemctl is-active apache2
+./scripts/site_check.sh
+echo $?
+sudo systemctl stop apache2
+./scripts/site_check.sh
+echo $?
+sudo systemctl start apache2
 ```
 
 Output:
 ```
-$ (pending)
+$ cd ~/devops-assignment-1
+$ systemctl is-active apache2
+active
+$ ./scripts/site_check.sh
+2026-11-30 22:34:41 OK
+$ echo $?
+0
+$ sudo systemctl stop apache2
+$ ./scripts/site_check.sh
+2026-11-30 22:34:47 FAIL 000
+$ echo $?
+1
+$ sudo systemctl start apache2
 ```
 
 Explanation:
