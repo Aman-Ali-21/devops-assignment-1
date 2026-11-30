@@ -588,3 +588,84 @@ Explanation:
 I created the issue "Add Part 6 notes" with the label `documentation` on GitHub. The commit message contains `Closes #1`, so when the commit was pushed to `main`, GitHub closed the issue automatically and linked it to the commit.
 
 Closed issue: ISSUE_LINK_TODO
+
+## Part 5
+
+### Part 5, Task 1
+
+Commands:
+```bash
+(pending)
+```
+
+Output:
+```
+$ (pending)
+```
+
+Explanation:
+apache2 was installed with `apt` (which needs `sudo` because it installs software system-wide). `systemctl status` showed it "active (running)". After `systemctl stop`, `systemctl is-active` printed `inactive` and `curl` could not connect, which proves it was stopped. After `start` it was active again, `enable` turned on automatic start at boot, and `systemctl is-enabled apache2` printed `enabled`. `journalctl -u apache2 --since today` showed only today's log entries for this service.
+
+`systemctl start` starts the service **now**, but only until the machine is shut down or rebooted. `systemctl enable` does not start it now; it configures systemd to start the service **automatically at every boot**.
+
+![Part 5 Task 1](screenshots/p5t1.png)
+
+### Part 5, Task 2
+
+Commands (first terminal):
+```bash
+export APP_ENV=staging
+echo $APP_ENV
+printenv APP_ENV
+```
+
+Output:
+```
+$ export APP_ENV=staging
+$ echo $APP_ENV
+staging
+$ printenv APP_ENV
+staging
+```
+
+Commands (a new terminal):
+```bash
+echo "APP_ENV is: [$APP_ENV]"
+printenv APP_ENV
+echo $?
+```
+
+Output:
+```
+$ echo "APP_ENV is: [$APP_ENV]"
+APP_ENV is: []
+$ printenv APP_ENV
+$ echo $?
+1
+```
+
+Explanation:
+In the first terminal `export` created the variable, so both `echo $APP_ENV` and `printenv APP_ENV` printed `staging`. In the new terminal the variable was empty and `printenv APP_ENV` printed nothing and returned exit code 1, which means the variable does not exist there. `export` only lasts for the current shell session and the programs started from it; a new terminal starts fresh. To make it permanent I would add `export APP_ENV=staging` to **`~/.bashrc`** (for my user), which is read every time a new terminal starts.
+
+### Part 5, Task 3
+
+I did not have a partner, so I used the fallback allowed by the assignment: **`ssh localhost`** (my machine connects to itself over SSH, as the same user).
+
+Commands:
+```bash
+(pending)
+```
+
+Output:
+```
+$ (pending)
+```
+
+Explanation:
+- `hostname -I` shows the machine's IP address. `ssh-keygen` created the key pair `~/.ssh/id_ed25519` (private) and `~/.ssh/id_ed25519.pub` (public).
+- `ssh-copy-id` asked for the password once and appended my public key to `~/.ssh/authorized_keys` on the target. After that, `ssh` logged in without asking for a password.
+- `scp` copied `hello-from-amanali.txt` into the target's home directory, and `cat ~/.ssh/authorized_keys` shows my public key installed there.
+
+**Which key must stay private:** the **private key** `~/.ssh/id_ed25519` must never leave my machine; only the `.pub` public key is shared. If the private key is shared, anyone who has it can log in as me to every server that trusts my public key, without a password, and read, change or delete data or run commands there. If that happens, I must remove the public key from every `authorized_keys` file and generate a new key pair.
+
+![Part 5 Task 3](screenshots/p5t3.png)
