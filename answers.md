@@ -899,12 +899,20 @@ After waiting for several runs:
 
 Commands:
 ```bash
-(pending)
+date
+crontab -l
+tail -n 5 ~/assignment/cron.log
 ```
 
 Output:
 ```
-$ (pending)
+$ date
+Mon Nov 30 22:26:23 PKT 2026
+$ crontab -l
+*/2 * * * * /home/dell/devops-assignment-1/scripts/site_check.sh >> /home/dell/assignment/cron.log 2>&1
+$ tail -n 5 ~/assignment/cron.log
+2026-11-30 22:24:15 FAIL 000
+2026-11-30 22:26:16 FAIL 000
 ```
 
 Crontab time fields (written, not installed):
