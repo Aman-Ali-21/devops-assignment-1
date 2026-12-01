@@ -1,0 +1,3 @@
+- Commit small changes often, with clear messages.
+- Never commit secrets such as .env files; rotate any secret that leaks.
+- Automate tests so every push gets fast feedback.

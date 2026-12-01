@@ -653,6 +653,8 @@ git push -u origin add-amanali-tip
 # 3. Review the partner's PR to my repo: Files changed, comment on a line, Approve or Request changes, Merge.
 ```
 
+Because there was no partner pull request, I added my own three tips directly in `tips/amanali.md` in my repository, so the `tips/` folder exists. It was committed by me, not merged from a partner.
+
 - My pull request to my partner: not available (no partner)
 - My partner's pull request to me: not available (no partner)
 
