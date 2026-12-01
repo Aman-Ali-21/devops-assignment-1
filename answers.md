@@ -2,8 +2,8 @@
 
 - **Name:** Aman Ali
 - **Roll number / ID:** 65507
-- **Section:** SECTION_TODO
-- **GitHub repository:** REPO_LINK_TODO
+- **Section:** (write your section here)
+- **GitHub repository:** https://github.com/Aman-Ali-21/devops-assignment-1
 - **Partner:** No partner (see Part 4, Task 3 and Part 5, Task 3)
 
 All commands were run in Ubuntu (WSL2 with systemd) as user `dell`. Output is copied from the terminal.
@@ -277,6 +277,23 @@ $ git config user.name
 Aman Ali
 $ git config user.email
 PLACEHOLDER@users.noreply.github.com
+```
+
+Later, before pushing, I changed the email to my GitHub no-reply address so my personal email is not public:
+
+```bash
+git config user.email "214636727+Aman-Ali-21@users.noreply.github.com"
+git config user.name
+git config user.email
+```
+
+Output:
+```
+$ git config user.email "214636727+Aman-Ali-21@users.noreply.github.com"
+$ git config user.name
+Aman Ali
+$ git config user.email
+214636727+Aman-Ali-21@users.noreply.github.com
 ```
 
 Explanation:
@@ -636,25 +653,40 @@ git push -u origin add-amanali-tip
 # 3. Review the partner's PR to my repo: Files changed, comment on a line, Approve or Request changes, Merge.
 ```
 
-- My pull request to my partner: PR_LINK_TODO
-- My partner's pull request to me: PR_LINK_TODO
+- My pull request to my partner: not available (no partner)
+- My partner's pull request to me: not available (no partner)
 
 ### Part 4, Task 4
 
 Commands:
 ```bash
-(pending)
+printf '\n## Part 6 notes\n- Scripts start with #!/bin/bash and use exit 1 on failure.\n- Cron needs absolute paths; 2>&1 also logs errors.\n' >> notes.md
+git add notes.md
+git commit -m "Add Part 6 notes to notes.md, Closes #1"
+git push origin main
+git log --oneline -3
 ```
 
 Output:
 ```
-$ (pending)
+$ printf '\n## Part 6 notes\n- Scripts start with #!/bin/bash and use exit 1 on failure.\n- Cron needs absolute paths; 2>&1 also logs errors.\n' >> notes.md
+$ git add notes.md
+$ git commit -m "Add Part 6 notes to notes.md, Closes #1"
+[main 30e7967] Add Part 6 notes to notes.md, Closes #1
+ 1 file changed, 4 insertions(+)
+$ git push origin main
+To github.com:Aman-Ali-21/devops-assignment-1.git
+   e57f2d0..30e7967  main -> main
+$ git log --oneline -3
+30e7967 Add Part 6 notes to notes.md, Closes #1
+e57f2d0 Add Part 2 Task 5, Part 5 Task 1 and site_check timeout
+abfae35 Add cron schedule and log output for Part 6
 ```
 
 Explanation:
 I created the issue "Add Part 6 notes" with the label `documentation` on GitHub. The commit message contains `Closes #1`, so when the commit was pushed to `main`, GitHub closed the issue automatically and linked it to the commit.
 
-Closed issue: ISSUE_LINK_TODO
+Closed issue: https://github.com/Aman-Ali-21/devops-assignment-1/issues/1
 
 ## Part 5
 
@@ -899,6 +931,10 @@ cd ~/assignment
 hostname -I
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_lab -N "" -C "amanali-lab"
 ssh-copy-id -i ~/.ssh/id_ed25519_lab.pub -o StrictHostKeyChecking=accept-new dell@localhost
+ssh -i ~/.ssh/id_ed25519_lab -o BatchMode=yes dell@localhost 'whoami; hostname'
+echo "Hello from Aman Ali" > hello-from-amanali.txt
+scp -i ~/.ssh/id_ed25519_lab -o BatchMode=yes hello-from-amanali.txt dell@localhost:~/
+ssh -i ~/.ssh/id_ed25519_lab -o BatchMode=yes dell@localhost 'ls -l ~/hello-from-amanali.txt; cat ~/.ssh/authorized_keys'
 ```
 
 Output:
@@ -911,28 +947,42 @@ Generating public/private ed25519 key pair.
 Your identification has been saved in /home/dell/.ssh/id_ed25519_lab
 Your public key has been saved in /home/dell/.ssh/id_ed25519_lab.pub
 The key fingerprint is:
-SHA256:v4mqknrXwQjeLb6rC3uVIjaub9BtzQ0u5c2hC35glh0 amanali-lab
+SHA256:rWT0jchOaKD4uLei/GQ7z3VeU8XW2ks5HYffMfqx7ps amanali-lab
 The key's randomart image is:
 +--[ED25519 256]--+
 |                 |
-|                 |
-|                 |
-|  .   E .        |
-| o + & BS.       |
-|oo+ / @ +.       |
-|+o.X * o  .      |
-| +* + +  . o     |
-|=*+=+=... o      |
+|              ...|
+|    .   .     .Bo|
+| . . . + + o  ++O|
+|. .   o S + .o.==|
+| o   . = .  . o =|
+|. .o   .o. o   + |
+|o.+.o . o . . . .|
+|++o+oo   .    .E.|
 +----[SHA256]-----+
 $ ssh-copy-id -i ~/.ssh/id_ed25519_lab.pub -o StrictHostKeyChecking=accept-new dell@localhost
 /usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/dell/.ssh/id_ed25519_lab.pub"
 /usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
 /usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+
+Number of key(s) added: 1
+
+Now try logging into the machine, with: "ssh -i /home/dell/.ssh/id_ed25519_lab -o 'StrictHostKeyChecking=accept-new' 'dell@localhost'"
+and check to make sure that only the key(s) you wanted were added.
+
+$ ssh -i ~/.ssh/id_ed25519_lab -o BatchMode=yes dell@localhost 'whoami; hostname'
+dell
+DESKTOP-9QP5V5I
+$ echo "Hello from Aman Ali" > hello-from-amanali.txt
+$ scp -i ~/.ssh/id_ed25519_lab -o BatchMode=yes hello-from-amanali.txt dell@localhost:~/
+$ ssh -i ~/.ssh/id_ed25519_lab -o BatchMode=yes dell@localhost 'ls -l ~/hello-from-amanali.txt; cat ~/.ssh/authorized_keys'
+-rw-r--r-- 1 dell dell 20 Nov 30 22:38 /home/dell/hello-from-amanali.txt
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHoLAtlQMjWN7aANNs0mAc0uA8ndt9GEgoKG+9tX524i amanali-lab
 ```
 
 Explanation:
-- `hostname -I` shows the machine's IP address. `ssh-keygen` created the key pair `~/.ssh/id_ed25519` (private) and `~/.ssh/id_ed25519.pub` (public).
-- `ssh-copy-id` asked for the password once and appended my public key to `~/.ssh/authorized_keys` on the target. After that, `ssh` logged in without asking for a password.
+- `hostname -I` shows the machine's IP address (192.168.100.57). `ssh-keygen` created a new key pair for this lab: `~/.ssh/id_ed25519_lab` (private) and `~/.ssh/id_ed25519_lab.pub` (public). I used a separate file name so my existing GitHub key `~/.ssh/id_ed25519` was not overwritten; `-i` tells ssh which key to use.
+- `ssh-copy-id` asked for the password once ("Number of key(s) added: 1") and appended my public key to `~/.ssh/authorized_keys` on the target. After that, `ssh` logged in and ran `whoami; hostname` without asking for a password (`BatchMode=yes` would have failed instead of prompting if a password were still needed).
 - `scp` copied `hello-from-amanali.txt` into the target's home directory, and `cat ~/.ssh/authorized_keys` shows my public key installed there.
 
 **Which key must stay private:** the **private key** `~/.ssh/id_ed25519` must never leave my machine; only the `.pub` public key is shared. If the private key is shared, anyone who has it can log in as me to every server that trusts my public key, without a password, and read, change or delete data or run commands there. If that happens, I must remove the public key from every `authorized_keys` file and generate a new key pair.
@@ -1147,7 +1197,9 @@ $ sudo systemctl start apache2
 ```
 
 Explanation:
-`curl -s -o /dev/null -w "%{http_code}"` fetches the page silently (`-s`), throws the page away (`-o /dev/null`) and prints only the HTTP status code. With apache2 running the code was `200`, so the script printed OK and exited with `0`. With apache2 stopped nothing was listening on port 80, so curl returned `000`; the script printed FAIL with the code and exited with `1`. (The date is printed too, so each line in the cron log shows when it ran.)
+`curl -s -o /dev/null -w "%{http_code}"` fetches the page silently (`-s`), throws the page away (`-o /dev/null`) and prints only the HTTP status code. With apache2 running the code was `200`, so the script printed OK and exited with `0`. With apache2 stopped nothing was listening on port 80, so curl returned `000`; the script printed FAIL with the code and exited with `1`. (The date is printed too, so each line in the cron log shows when it ran.) `--max-time 5` makes curl give up after 5 seconds, because in WSL a request to a stopped server waited instead of failing at once.
+
+![Part 6 Task 3](screenshots/p6t3.png)
 
 ### Part 6, Task 4
 
@@ -1195,13 +1247,18 @@ tail -n 5 ~/assignment/cron.log
 Output:
 ```
 $ date
-Mon Nov 30 22:26:23 PKT 2026
+Mon Nov 30 22:39:05 PKT 2026
 $ crontab -l
 */2 * * * * /home/dell/devops-assignment-1/scripts/site_check.sh >> /home/dell/assignment/cron.log 2>&1
 $ tail -n 5 ~/assignment/cron.log
-2026-11-30 22:24:15 FAIL 000
-2026-11-30 22:26:16 FAIL 000
+2026-11-30 22:32:15 FAIL 000
+2026-11-30 22:33:10 OK
+/home/dell/devops-assignment-1/scripts/site_check.sh: line 11: unexpected EOF while looking for matching `"'
+2026-11-30 22:36:01 OK
+2026-11-30 22:38:01 OK
 ```
+
+The log shows cron running the script on its own every 2 minutes. The `FAIL 000` lines are from before apache2 was installed and running, and the `OK` lines are after it was started. The single "unexpected EOF" line is from one run that happened at the same moment I was saving the updated `site_check.sh` (the one with `--max-time 5`); every run after that is fine.
 
 Crontab time fields (written, not installed):
 
