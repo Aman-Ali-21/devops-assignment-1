@@ -4,7 +4,7 @@
 - **Roll number / ID:** 65507
 - **Section / Course:** 120823 Development & Operations
 - **GitHub repository:** https://github.com/Aman-Ali-21/devops-assignment-1
-- **Partner:** No partner (see Part 4, Task 3 and Part 5, Task 3)
+- **Partner:** No partner. Part 4, Task 3 was done as a pull request inside my own repository (https://github.com/Aman-Ali-21/devops-assignment-1/pull/2), and Part 5, Task 3 used `ssh localhost`.
 
 All commands were run in Ubuntu (WSL2 with systemd) as user `dell`. Output is copied from the terminal.
 
@@ -637,26 +637,110 @@ I resolved it by keeping both greetings, deleting the three marker lines, then r
 
 ### Part 4, Task 3
 
-I did not have a partner for this task, so it could not be completed. The steps I would follow:
+**Note: I did not have a partner.** The assignment gives no solo option for this task, so I could not fork a partner's repository or review a partner's pull request. To still practise the pull request workflow honestly, I opened a real pull request **inside my own repository** from a feature branch, commented on it and merged it. There is no second person involved.
 
+Commands (branch, commit and push):
 ```bash
-# 1. Fork the partner's devops-assignment-1 on GitHub (Fork button), then:
-git clone git@github.com:MY-USER/devops-assignment-1.git partner-assignment
-cd partner-assignment
 git switch -c add-amanali-tip
-mkdir -p tips
-printf -- '- Commit small changes often.\n- Never commit secrets such as .env files.\n- Automate tests so every push gets fast feedback.\n' > tips/amanali.md
+printf -- '- Commit small changes often, with clear messages.\n- Never commit secrets such as .env files; rotate any secret that leaks.\n- Automate tests so every push gets feedback within minutes.\n' > tips/amanali.md
+cat tips/amanali.md
 git add tips/amanali.md
-git commit -m "Add DevOps tips from Aman Ali"
+git commit -m "Improve DevOps tips in tips/amanali.md"
 git push -u origin add-amanali-tip
-# 2. On GitHub: Compare & pull request, base = partner's main, add a title and description, Create pull request.
-# 3. Review the partner's PR to my repo: Files changed, comment on a line, Approve or Request changes, Merge.
 ```
 
-Because there was no partner pull request, I added my own three tips directly in `tips/amanali.md` in my repository, so the `tips/` folder exists. It was committed by me, not merged from a partner.
+Output:
+```
+$ git switch -c add-amanali-tip
+Switched to a new branch 'add-amanali-tip'
+$ printf -- '- Commit small changes often, with clear messages.\n- Never commit secrets such as .env files; rotate any secret that leaks.\n- Automate tests so every push gets feedback within minutes.\n' > tips/amanali.md
+$ cat tips/amanali.md
+- Commit small changes often, with clear messages.
+- Never commit secrets such as .env files; rotate any secret that leaks.
+- Automate tests so every push gets feedback within minutes.
+$ git add tips/amanali.md
+$ git commit -m "Improve DevOps tips in tips/amanali.md"
+[add-amanali-tip 7638471] Improve DevOps tips in tips/amanali.md
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git push -u origin add-amanali-tip
+ssh: connect to host github.com port 22: No route to host
+fatal: Could not read from remote repository.
 
-- My pull request to my partner: not available (no partner)
-- My partner's pull request to me: not available (no partner)
+Please make sure you have the correct access rights
+and the repository exists.
+```
+
+The push over port 22 failed because my network blocked it, so I used GitHub's documented option of SSH over port 443 and pushed again:
+
+```bash
+printf 'Host github.com\n  HostName ssh.github.com\n  Port 443\n  User git\n' >> ~/.ssh/config
+cat ~/.ssh/config
+git push -u origin add-amanali-tip
+```
+
+Output:
+```
+$ printf 'Host github.com\n  HostName ssh.github.com\n  Port 443\n  User git\n' >> ~/.ssh/config
+$ cat ~/.ssh/config
+Host github.com
+  HostName ssh.github.com
+  Port 443
+  User git
+$ git push -u origin add-amanali-tip
+remote: 
+remote: Create a pull request for 'add-amanali-tip' on GitHub by visiting:        
+remote:      https://github.com/Aman-Ali-21/devops-assignment-1/pull/new/add-amanali-tip        
+remote: 
+To github.com:Aman-Ali-21/devops-assignment-1.git
+ * [new branch]      add-amanali-tip -> add-amanali-tip
+branch 'add-amanali-tip' set up to track 'origin/add-amanali-tip'.
+```
+
+On GitHub I then:
+1. Opened **pull request #2 "Add DevOps tips from Aman Ali"** from `add-amanali-tip` into `main`, with a description of what it adds and why it is in my own repository.
+2. Read the diff in "Files changed" and left a review comment ("Checked the diff: three clear tips, no secrets in the file. Ready to merge."). GitHub does not allow the author of a pull request to **Approve** their own pull request, so only a comment was possible, not an approval.
+3. Merged the pull request and deleted the branch.
+
+After the merge I updated my local `main`:
+```bash
+git switch main
+git pull origin main
+git branch -d add-amanali-tip
+git log --oneline --graph -5
+cat tips/amanali.md
+```
+
+Output:
+```
+$ git switch main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+$ git pull origin main
+From github.com:Aman-Ali-21/devops-assignment-1
+ * branch            main       -> FETCH_HEAD
+   7af692d..8422b42  main       -> origin/main
+Updating 7af692d..8422b42
+Fast-forward
+ tips/amanali.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git branch -d add-amanali-tip
+Deleted branch add-amanali-tip (was 7638471).
+$ git log --oneline --graph -5
+*   8422b42 Merge pull request #2 from Aman-Ali-21/add-amanali-tip
+|\  
+| * 7638471 Improve DevOps tips in tips/amanali.md
+|/  
+* 7af692d Add course and section details to answers.md
+* 2307205 Add tips folder and note about the partner task
+* a74f914 Complete answers: Part 3 Task 4, Part 4 Task 4, Part 5 Task 3, final screenshots
+$ cat tips/amanali.md
+- Commit small changes often, with clear messages.
+- Never commit secrets such as .env files; rotate any secret that leaks.
+- Automate tests so every push gets feedback within minutes.
+```
+
+- My pull request (in my own repository, no partner): https://github.com/Aman-Ali-21/devops-assignment-1/pull/2
+- Pull request from a partner to me: not available, because I had no partner.
 
 ### Part 4, Task 4
 
