@@ -2,7 +2,7 @@
 
 - **Name:** Aman Ali
 - **Roll number / ID:** 65507
-- **Section:** (write your section here)
+- **Section / Course:** 120823 Development & Operations
 - **GitHub repository:** https://github.com/Aman-Ali-21/devops-assignment-1
 - **Partner:** No partner (see Part 4, Task 3 and Part 5, Task 3)
 
